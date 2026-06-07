@@ -1,24 +1,24 @@
-# 列车运行数据分析与可视化看板
+# Train Operation Data Analysis and Visualization Dashboard
 
-## 一、项目概述
+## 1. Project Overview
 
-本项目是一个面向轨道交通列车运行仿真数据的前端可视化分析系统。系统基于 Vue 3、TypeScript 与 Apache ECharts 开发，通过浏览器端直接读取 Excel/CSV 数据文件，对土建限速、ATO 目标速度、实际列车运行速度、牵引特性与制动特性进行统一处理，并在同一张图表中完成对齐展示与运行质量评估。
+This project is a front-end visualization and analysis system for rail transit train operation simulation data. Built with Vue 3, TypeScript, and Apache ECharts, it reads Excel/CSV data files directly in the browser and processes track speed limits, ATO target speed, actual train speed, traction characteristics, and braking characteristics. All results are aligned and displayed together for operation quality assessment.
 
-项目核心目标是将不同来源、不同采样方式的数据统一到“相对累积距离”坐标系下，辅助分析列车运行过程中的速度控制效果、牵引/制动利用情况、运行平稳性以及接近 ATP 顶棚速度的安全裕量。
+The main goal is to unify data from different sources and sampling methods into a single “relative cumulative distance” coordinate system, helping analyze speed control performance, traction/braking utilization, ride smoothness, and ATP speed margin.
 
-## 二、技术栈
+## 2. Tech Stack
 
-| 类型 | 技术 |
+| Category | Technology |
 | --- | --- |
-| 前端框架 | Vue 3 |
-| 开发语言 | TypeScript |
-| 构建工具 | Vite |
-| 状态管理 | Pinia |
-| 图表库 | Apache ECharts、vue-echarts |
-| 数据解析 | xlsx、PapaParse |
-| 样式实现 | 原生 CSS |
+| Front-end framework | Vue 3 |
+| Language | TypeScript |
+| Build tool | Vite |
+| State management | Pinia |
+| Charting library | Apache ECharts, vue-echarts |
+| Data parsing | xlsx, PapaParse |
+| Styling | Native CSS |
 
-## 三、项目目录结构
+## 3. Project Structure
 
 ```text
 train-dashboard/
@@ -45,283 +45,283 @@ train-dashboard/
       train.ts
 ```
 
-主要文件说明如下：
+Key files:
 
-| 文件 | 作用 |
+| File | Purpose |
 | --- | --- |
-| `src/App.vue` | 页面主体，包含方向切换、文件上传、KPI 展示和图表区域布局。 |
-| `src/components/FileDropZone.vue` | 文件上传组件，支持拖拽上传和点击选择 Excel/CSV 文件。 |
-| `src/components/ChartComponent.vue` | ECharts 图表组件，负责渲染速度曲线、效率曲线和车站区间背景。 |
-| `src/services/csvParser.ts` | 表格解析模块，支持 `.xls`、`.xlsx` 与 `.csv` 文件读取。 |
-| `src/services/dataProcessor.ts` | 核心数据处理模块，包含坐标统一、插值对齐、加速度、Jerk、牵引/制动效率和 KPI 计算。 |
-| `src/services/chartOptions.ts` | ECharts 配置模块，集中维护图表坐标轴、曲线、DataZoom 和 markArea 配置。 |
-| `src/stores/trainDataStore.ts` | Pinia 状态管理模块，管理上传文件、当前方向、解析结果、加载状态和错误信息。 |
-| `src/types/train.ts` | TypeScript 数据类型定义。 |
-| `src/styles/global.css` | 全局页面样式。 |
+| `src/App.vue` | Main page layout with direction toggle, file upload, KPI display, and chart area. |
+| `src/components/FileDropZone.vue` | File upload component supporting drag-and-drop and click-to-select for Excel/CSV files. |
+| `src/components/ChartComponent.vue` | ECharts chart component for rendering speed curves, efficiency curves, and station sections. |
+| `src/services/csvParser.ts` | Table parsing module supporting `.xls`, `.xlsx`, and `.csv` file reading. |
+| `src/services/dataProcessor.ts` | Core data processing module, including coordinate alignment, interpolation, acceleration, jerk, traction/braking efficiency, and KPI calculations. |
+| `src/services/chartOptions.ts` | ECharts configuration module for axes, series, DataZoom, and markArea settings. |
+| `src/stores/trainDataStore.ts` | Pinia store managing uploaded files, current direction, parsed results, loading state, and errors. |
+| `src/types/train.ts` | TypeScript type definitions. |
+| `src/styles/global.css` | Global page styles. |
 
-## 四、数据文件说明
+## 4. Data File Description
 
-系统支持四类数据文件上传，文件既可以是 Excel，也可以是 CSV。
+The system supports uploading four types of data files in either Excel or CSV format.
 
-| 上传框 | 对应文件 | 说明 |
+| Upload input | File example | Description |
 | --- | --- | --- |
-| ATP顶棚速度 | `ATP顶棚速度数据.xls` | 工作簿内包含 `土建上行`、`土建下行`、`ATO目标速度上行`、`ATO目标速度下行` 等工作表。 |
-| 实际仿真曲线 | `列车目标速度曲线.xlsx` | 包含仿真时间、列车位置和实际列车速度。 |
-| 制动特性 | `制动特性曲线.xls` | 包含速度与最大制动加速度。 |
-| 牵引特性 | `牵引特性曲线.xls` | 包含速度与最大牵引加速度。 |
+| ATP speed ceiling | `ATP顶棚速度数据.xls` | Workbook contains sheets like `土建上行`, `土建下行`, `ATO目标速度上行`, and `ATO目标速度下行`. |
+| Actual simulation curve | `列车目标速度曲线.xlsx` | Contains simulation time, train position, and actual train speed. |
+| Braking characteristic | `制动特性曲线.xls` | Contains speed vs. maximum braking acceleration. |
+| Traction characteristic | `牵引特性曲线.xls` | Contains speed vs. maximum traction acceleration. |
 
-其中，只有 `ATP顶棚速度数据.xls` 按运行方向区分上行和下行。页面中的方向切换按钮用于选择该文件中的对应工作表：
+Only the ATP speed ceiling file is split by direction. The direction toggle selects the corresponding sheet:
 
-- 上行：读取 `土建上行` 与 `ATO目标速度上行`。
-- 下行：读取 `土建下行` 与 `ATO目标速度下行`。
+- Up direction: reads `土建上行` and `ATO目标速度上行`. 
+- Down direction: reads `土建下行` and `ATO目标速度下行`.
 
-实际仿真曲线不通过上/下行按钮强制反转，而是根据实际列车位置随时间的变化方向自动建立相对距离坐标轴。
+The actual simulation curve is not forcibly inverted by the direction buttons. It automatically builds the relative distance axis based on the direction of position change over time.
 
-## 五、核心数据处理流程
+## 5. Core Data Processing Flow
 
-### 1. 表格解析
+### 1. Table parsing
 
-系统首先根据文件扩展名选择解析方式：
+The system selects the parsing method based on the file extension:
 
-- `.xls`、`.xlsx` 文件使用 `xlsx` 解析。
-- `.csv` 文件使用 `PapaParse` 解析。
+- `.xls` and `.xlsx` files are parsed with `xlsx`.
+- `.csv` files are parsed with `PapaParse`.
 
-解析后会统一清洗表头，包括去除空格、括号和大小写差异，以提高对不同表头格式的兼容性。
+After parsing, the headers are normalized by removing spaces, parentheses, and case differences to improve compatibility with different header formats.
 
-### 2. 相对距离坐标统一
+### 2. Relative distance coordinate alignment
 
-不同数据文件的里程起点和采样方式不同，因此系统以实际仿真曲线建立统一 X 轴。
+Since different files have different starting points and sampling methods, the system uses the actual simulation curve to establish a unified X axis.
 
-处理逻辑如下：
+Processing steps:
 
-1. 按仿真时间对实际仿真曲线排序。
-2. 取实际仿真曲线首个有效位置作为基准零点 `X0`。
-3. 根据实际位置随时间的变化方向自动判断里程正方向。
-4. 将所有数据统一转换为相对累积距离：
-
-```text
-相对距离 = (当前绝对里程 - 基准零点) × 运行方向符号
-```
-
-该处理可以避免下行分析时由于强制反转导致距离为负、曲线消失的问题。
-
-### 3. 土建限速区段映射
-
-土建限速属于区段型数据，而实际仿真曲线属于高频采样点数据。系统以实际仿真曲线的采样点为基准，通过二分查找将每个实际距离点映射到对应的土建限速区段。
-
-该方法的优点是查询效率高，适合处理上万级采样点数据。
-
-### 4. ATO 目标速度插值
-
-ATO 目标速度通常为离散采样数据。系统在当前相对距离处查找相邻两个 ATO 目标速度点，并进行线性插值，得到与实际仿真曲线同一采样点上的目标速度。
-
-### 5. 加速度与 Jerk 计算
-
-系统先将速度统一转换为国际单位 `m/s`，然后根据相邻采样点计算实际加速度：
+1. Sort the actual simulation curve by simulation time.
+2. Use the first valid position in the actual simulation curve as the reference zero point `X0`.
+3. Automatically determine the forward mileage direction from the position change direction over time.
+4. Convert all data to relative cumulative distance:
 
 ```text
-加速度 a = Δv / Δt
+relative distance = (current absolute position - reference zero point) × direction sign
 ```
 
-为了降低速度采样毛刺带来的影响，系统对加速度进行滑动平均滤波。随后在滤波后的加速度基础上计算 Jerk：
+This avoids negative distances and disappearing curves caused by forced inversion when analyzing the down direction.
+
+### 3. Track speed limit section mapping
+
+The track speed limit is section-based, while the actual simulation curve is high-frequency sample data. The system maps each simulation distance point to the corresponding track speed limit section using binary search.
+
+This method is efficient and suitable for processing tens of thousands of sample points.
+
+### 4. ATO target speed interpolation
+
+ATO target speed is usually discrete. The system finds the two adjacent ATO target speed points for the current relative distance and linearly interpolates to obtain the target speed at the same sample points as the actual simulation curve.
+
+### 5. Acceleration and jerk calculation
+
+The system first converts all speeds to the SI unit `m/s`, then computes actual acceleration between adjacent points:
 
 ```text
-Jerk = Δa / Δt
+acceleration a = Δv / Δt
 ```
 
-Jerk 单位为 `m/s³`，用于评价列车运行平稳性。
-
-### 6. 动态牵引效率计算
-
-当列车处于加速工况，即滤波后加速度 `a > 0` 时，系统根据当前速度在牵引特性曲线中查找最大牵引加速度，并通过线性插值得到当前速度下的理论极限值。
-
-动态牵引效率计算公式为：
+To reduce noise from speed measurement spikes, acceleration is smoothed using a moving average filter. Jerk is then calculated from the filtered acceleration:
 
 ```text
-动态牵引效率 = |实际加速度| / |最大牵引加速度| × 100%
+jerk = Δa / Δt
 ```
 
-非加速工况下，牵引效率置为 `null`，图表中不绘制该点。
+Jerk is measured in `m/s³` and is used to evaluate ride smoothness.
 
-### 7. 动态制动效率计算
+### 6. Dynamic traction efficiency calculation
 
-当列车处于减速工况，即滤波后加速度 `a < 0` 时，系统根据当前速度在制动特性曲线中查找最大制动加速度，并通过线性插值得到当前速度下的理论极限值。
+When the train is accelerating (`a > 0` after filtering), the system looks up the maximum traction acceleration at the current speed from the traction characteristic curve and linearly interpolates the theoretical limit.
 
-动态制动效率计算公式为：
+The dynamic traction efficiency is calculated as:
 
 ```text
-动态制动效率 = |实际加速度| / |最大制动加速度| × 100%
+dynamic traction efficiency = |actual acceleration| / |maximum traction acceleration| × 100%
 ```
 
-非减速工况下，制动效率置为 `null`，图表中不绘制该点。
+During non-acceleration phases, traction efficiency is set to `null` and not drawn in the chart.
 
-## 六、图表设计
+### 7. Dynamic braking efficiency calculation
 
-系统使用 Apache ECharts 绘制主图表，图表以相对累积距离为 X 轴。
+When the train is decelerating (`a < 0` after filtering), the system looks up the maximum braking acceleration at the current speed from the braking characteristic curve and linearly interpolates the theoretical limit.
 
-| 图表元素 | 说明 |
+The dynamic braking efficiency is calculated as:
+
+```text
+dynamic braking efficiency = |actual acceleration| / |maximum braking acceleration| × 100%
+```
+
+During non-deceleration phases, braking efficiency is set to `null` and not drawn in the chart.
+
+## 6. Chart Design
+
+The main chart uses Apache ECharts with relative cumulative distance on the X axis.
+
+| Chart element | Description |
 | --- | --- |
-| X 轴 | 相对累积距离，单位为 `m`。 |
-| 左 Y 轴 | 速度，单位为 `km/h`。 |
-| 右 Y 轴 | 动态牵引/制动效率，单位为 `%`。 |
-| 土建限速 | 阶梯折线，表示 ATP 顶棚速度。 |
-| ATO 目标速度 | 平滑折线，表示目标速度曲线。 |
-| 实际速度 | 平滑折线，表示列车实际运行速度。 |
-| 动态牵引效率 | 右轴曲线，仅在加速工况显示。 |
-| 动态制动效率 | 右轴曲线，仅在减速工况显示。 |
-| 车站区间 | 使用 `markArea` 绘制背景阴影。 |
+| X axis | Relative cumulative distance in meters (`m`). |
+| Left Y axis | Speed in kilometers per hour (`km/h`). |
+| Right Y axis | Dynamic traction/braking efficiency in percent (`%`). |
+| Track speed limit | Step line showing the ATP speed ceiling. |
+| ATO target speed | Smooth line showing the target speed curve. |
+| Actual speed | Smooth line showing actual train speed. |
+| Dynamic traction efficiency | Right-axis curve shown only during acceleration. |
+| Dynamic braking efficiency | Right-axis curve shown only during braking. |
+| Station sections | Background shading drawn using `markArea`. |
 
-为保证大数据量下的交互性能，图表启用了：
+To ensure performance with large datasets, the chart uses:
 
 - `large: true`
 - `sampling: 'lttb'`
-- `DataZoom` 缩放组件
+- `DataZoom` for range zooming
 - `showSymbol: false`
 
-## 七、KPI 指标体系
+## 7. KPI Metric System
 
-系统在控制面板中展示多个运行评价指标。
+The control panel displays several performance evaluation indicators.
 
-### 1. 总里程
+### 1. Total distance
 
-表示本次仿真运行的相对累计距离。
-
-```text
-总里程 = 终点相对距离 - 起点相对距离
-```
-
-### 2. 总耗时
-
-表示实际仿真曲线中首末采样点的时间差。
+Represents the relative cumulative distance of the current simulation run.
 
 ```text
-总耗时 = 末点仿真时间 - 首点仿真时间
+total distance = end relative distance - start relative distance
 ```
 
-### 3. 最高速度
+### 2. Total duration
 
-表示实际速度曲线中的最大速度。
+Represents the time difference between the first and last sample in the actual simulation curve.
 
 ```text
-最高速度 = max(实际速度)
+total duration = final simulation time - initial simulation time
 ```
 
-### 4. 平均速度
+### 3. Maximum speed
 
-表示整趟运行的平均速度。
+The maximum speed in the actual speed curve.
 
 ```text
-平均速度 = 总里程 / 总耗时
+maximum speed = max(actual speed)
 ```
 
-系统内部以 `m/s` 计算，展示时转换为 `km/h`。
+### 4. Average speed
 
-### 5. Jerk 超限次数
+The average speed over the entire run.
 
-Jerk 是加速度对时间的导数，是评价乘坐平稳性的重要指标。系统当前设置 Jerk 阈值为：
+```text
+average speed = total distance / total duration
+```
+
+The system calculates internally in `m/s` and displays values converted to `km/h`.
+
+### 5. Jerk exceedance count
+
+Jerk is the time derivative of acceleration and is an important metric for ride smoothness. The system currently uses the threshold:
 
 ```text
 0.5 m/s³
 ```
 
-当某一采样点满足以下条件时，记为一次 Jerk 超限：
+A point is counted as a jerk exceedance if:
 
 ```text
-|Jerk| > 0.5 m/s³
+|jerk| > 0.5 m/s³
 ```
 
-该指标越高，说明运行过程中加速度变化越频繁，乘坐平稳性越差。
+A higher count indicates more frequent acceleration changes and poorer ride smoothness.
 
-### 6. Jerk 超限占比
+### 6. Jerk exceedance ratio
 
-表示 Jerk 超限累计时间占总运行时间的比例。
+Represents the portion of total run time during which jerk exceedances occur.
 
 ```text
-Jerk 超限占比 = Jerk 超限累计时间 / 总耗时
+jerk exceedance ratio = jerk exceedance duration / total duration
 ```
 
-该指标用于衡量不平稳运行状态在整趟运行中的持续程度。
+This metric measures how long unstable operation persists during the entire run.
 
-### 7. ATP 最小裕量
+### 7. Minimum ATP margin
 
-ATP 速度裕量用于衡量实际速度距离土建限速的安全余量。
+ATP speed margin measures the safety buffer between actual speed and the track speed limit.
 
 ```text
-ATP 速度裕量 = 土建限速 - 实际速度
+ATP margin = track speed limit - actual speed
 ```
 
-ATP 最小裕量定义为整趟运行中速度裕量的最小值：
+The minimum ATP margin is the smallest margin during the run:
 
 ```text
-ATP 最小裕量 = min(土建限速 - 实际速度)
+minimum ATP margin = min(track speed limit - actual speed)
 ```
 
-若该值为负数，说明某些时刻实际速度超过了土建限速。若该值接近 0，说明列车运行策略经常贴近 ATP 顶棚速度，安全冗余较低。
+A negative value means the actual speed exceeds the track limit. A value near zero means the train frequently runs close to the ATP ceiling, leaving little safety margin.
 
-### 8. ATP 贴边占比
+### 8. ATP boundary ratio
 
-系统当前将速度裕量小于等于 `2 km/h` 且未超过限速的状态定义为 ATP 贴边状态：
+The system currently defines ATP boundary status when the speed margin is less than or equal to `2 km/h` and does not exceed the limit:
 
 ```text
-0 ≤ 土建限速 - 实际速度 ≤ 2 km/h
+0 ≤ track speed limit - actual speed ≤ 2 km/h
 ```
 
-ATP 贴边占比计算公式为：
+ATP boundary ratio is calculated as:
 
 ```text
-ATP 贴边占比 = ATP 贴边累计时间 / 总耗时
+ATP boundary ratio = ATP boundary duration / total duration
 ```
 
-该指标越高，说明列车越频繁地接近 ATP 限速边界运行。
+A higher ratio indicates the train spends more time running close to the ATP limit.
 
-## 八、页面交互说明
+## 8. Page Interaction
 
-1. 选择运行方向：点击“上行”或“下行”按钮。
-2. 上传四类 Excel/CSV 数据文件。
-3. 点击“解析并生成图表”。
-4. 在图表区域查看速度曲线、牵引/制动效率曲线和车站区间。
-5. 在左侧 KPI 区域查看运行效果评价指标。
-6. 可通过图表下方 DataZoom 控件缩放距离范围，观察局部运行情况。
+1. Select the running direction by clicking the “Up” or “Down” button.
+2. Upload the four Excel/CSV data files.
+3. Click “Parse and Generate Chart.”
+4. View speed curves, traction/braking efficiency curves, and station sections in the chart area.
+5. View performance metrics in the KPI panel.
+6. Use the DataZoom controls below the chart to zoom and inspect local sections.
 
-## 九、运行方式
+## 9. Run Instructions
 
-安装依赖：
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-启动开发服务：
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-构建生产版本：
+Build for production:
 
 ```bash
 npm run build
 ```
 
-预览生产构建：
+Preview the production build:
 
 ```bash
 npm run preview
 ```
 
-## 十、项目特点
+## 10. Project Features
 
-1. 纯前端解析 Excel/CSV 文件，不依赖后端服务。
-2. 支持多源数据统一对齐，解决不同文件里程起点和采样率不一致的问题。
-3. 使用二分查找和线性插值提高大规模数据处理效率。
-4. 支持上万级采样点的图表渲染和缩放交互。
-5. 同时评估运行效率、乘坐平稳性和 ATP 安全裕量。
-6. 采用模块化结构，将数据解析、业务计算、状态管理和图表渲染分离，便于维护和扩展。
+1. Pure front-end parsing of Excel/CSV files without backend dependency.
+2. Supports aligning multiple data sources, solving inconsistent start points and sampling rates.
+3. Uses binary search and linear interpolation for efficient large-scale data processing.
+4. Supports chart rendering and zooming with tens of thousands of sample points.
+5. Evaluates operational efficiency, ride smoothness, and ATP safety margin simultaneously.
+6. Uses a modular structure that separates data parsing, business logic, state management, and chart rendering for easier maintenance and extension.
 
-## 十一、后续可扩展方向
+## 11. Future Extensions
 
-1. 增加牵引能耗、电制动回收率等能耗类指标。
-2. 增加 Jerk 曲线单独展示，用于定位具体不平稳区间。
-3. 增加 ATP 裕量曲线或包络面积指标，进一步量化限速贴近程度。
-4. 支持导出 KPI 报告和图表截图。
-5. 增加数据校验面板，提示缺失字段、异常速度和超限区间。
+1. Add energy metrics such as traction energy consumption and electric braking recovery rate.
+2. Add a separate jerk chart to locate unstable segments.
+3. Add ATP margin curves or envelope area metrics to further quantify proximity to speed limits.
+4. Support exporting KPI reports and chart screenshots.
+5. Add a data validation panel to flag missing fields, abnormal speeds, and limit violations.
